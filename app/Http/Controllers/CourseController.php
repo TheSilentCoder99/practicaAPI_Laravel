@@ -6,6 +6,8 @@ use App\Http\Requests\Course\StoreCourseRequest;
 use App\Http\Requests\Course\UpdateCourseRequest;
 use App\Models\Course;
 use App\Models\Academy;
+use App\Models\Student;
+use App\Models\User;
 
 class CourseController extends Controller
 {
@@ -97,42 +99,56 @@ class CourseController extends Controller
 
     }
 
-    // Implementa varios endpoints no-REST (no estándar) que permitan, mediante peticiones POST/DELETE, enrolar y desenrolar estudiantes en un curso. Estas rutas deben ser autenticadas (con token) y autorizadas (solo los propietarios de la academia donde se imparte ese curso deben poder hacerlo). Las rutas pueden ser algo como: /api/courses/{course}/enroll/{student} o /api/courses/{course}/unenroll/{student}.
-
 
     public function enroll(Academy $academy, Course $course, string $id){
 
-        $estudiante = $course->students()->findOrFail($id);
+        // Compruebo que el estudiante exista realmente
+        $estudiante = Student::findOrFail($id);
 
-        if($estudiante){
-            $course->students()->detach($id);
+        if(!$estudiante){
+             return response()->json([
+            'message' => 'Este estudiante no existe.'
+            ], 404);  
+        }
+
+        // Reviso la existencia de la relación
+        $is_apuntado = $course->students()->where('student_id',$id)->exists();
+        if($is_apuntado){
 
             return response()->json([
+            'message' => 'Este estudiante ya está apuntado a este curso'
+            ], 400);  
+        }
+
+        // Si no hay relación previa, ejecuta la unión
+        $course->students()->attach($estudiante);
+        return response()->json([
             'message' => 'Estudiante apuntado correctamente',
             'datos' => $estudiante
             ], 200);
-        }
-
-        return response()->json([
-            'message' => 'Este estudiante no está apuntado a este curso',
-            'datos' => $estudiante
-            ], 400);
-    
-        
-
     }
 
      public function unenroll(Academy $academy, Course $course, string $id){
 
-        
+        // Compruebo que el estudiante exista realmente
+        $estudiante = Student::findOrFail($id);
 
-          return response()->json([
-        'message' => 'Estudiante desapuntado correctamente',
-        'datos' => $estudiante
-        ], 200);
+       $is_apuntado = $course->students()->where('student_id',$id)->exists();
 
+        if($is_apuntado){
+
+        $course->students()->detach($estudiante);
+
+        return response()->json([
+            'message' => 'Estudiante desapuntado correctamente',
+            'datos' => $is_apuntado
+            ], 200);
+        }
+
+        return response()->json([
+            'message' => 'El estudiante no forma parte de este curso'
+            ], 400);
     }
-
 
 
 }

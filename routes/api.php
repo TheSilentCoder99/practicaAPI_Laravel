@@ -39,10 +39,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/academies/{academy}/courses/{course}/students', [CourseController::class, 'students']);
 
         // apuntar estudiantes en un curso
-        Route::post('/academies/{academy}/courses/{course}/students/enroll', [CourseController::class, 'enroll']);
+        Route::post('/academies/{academy}/courses/{course}/students/{id}/enroll', [CourseController::class, 'enroll']);
 
          // desapuntar estudiantes de un curso
-        Route::post('/academies/{academy}/courses/{course}/students/unenroll', [CourseController::class, 'unenroll']);
+        Route::delete('/academies/{academy}/courses/{course}/students/{id}/unenroll', [CourseController::class, 'unenroll']);
     });
 
 });
