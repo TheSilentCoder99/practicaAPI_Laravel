@@ -2,8 +2,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Academy;
-use App\Http\Requests\StoreRequest;
-use App\Http\Requests\UpdateRequest;
+use App\Http\Requests\Academy\StoreRequest;
+use App\Http\Requests\Academy\UpdateRequest;
 
 
 

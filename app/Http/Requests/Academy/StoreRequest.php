@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Academy;
 
 use App\Models\Academy;
 use Illuminate\Contracts\Validation\ValidationRule;

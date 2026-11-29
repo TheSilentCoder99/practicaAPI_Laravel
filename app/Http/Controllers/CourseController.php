@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreCourseRequest;
-use App\Http\Requests\UpdateCourseRequest;
+use App\Http\Requests\Course\StoreCourseRequest;
+use App\Http\Requests\Course\UpdateCourseRequest;
 use App\Models\Course;
 use App\Models\Academy;
 
@@ -85,4 +85,54 @@ class CourseController extends Controller
         'datos' => $course
         ], 200);
     }
+
+    public function students(Academy $academy, Course $course){
+
+        $estudiantes = $course->students()->get();
+
+          return response()->json([
+        'message' => 'Estudiantes del curso',
+        'datos' => $estudiantes
+        ], 200);
+
+    }
+
+    // Implementa varios endpoints no-REST (no estándar) que permitan, mediante peticiones POST/DELETE, enrolar y desenrolar estudiantes en un curso. Estas rutas deben ser autenticadas (con token) y autorizadas (solo los propietarios de la academia donde se imparte ese curso deben poder hacerlo). Las rutas pueden ser algo como: /api/courses/{course}/enroll/{student} o /api/courses/{course}/unenroll/{student}.
+
+
+    public function enroll(Academy $academy, Course $course, string $id){
+
+        $estudiante = $course->students()->findOrFail($id);
+
+        if($estudiante){
+            $course->students()->detach($id);
+
+            return response()->json([
+            'message' => 'Estudiante apuntado correctamente',
+            'datos' => $estudiante
+            ], 200);
+        }
+
+        return response()->json([
+            'message' => 'Este estudiante no está apuntado a este curso',
+            'datos' => $estudiante
+            ], 400);
+    
+        
+
+    }
+
+     public function unenroll(Academy $academy, Course $course, string $id){
+
+        
+
+          return response()->json([
+        'message' => 'Estudiante desapuntado correctamente',
+        'datos' => $estudiante
+        ], 200);
+
+    }
+
+
+
 }
