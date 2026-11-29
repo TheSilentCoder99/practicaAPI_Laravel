@@ -29,7 +29,7 @@ class CoursePolicy
      */
     public function create(User $user, Academy $academy): bool
     {
-        return true;
+        return $academy->user_id === $user->id;
     }
 
     /**

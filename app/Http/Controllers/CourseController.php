@@ -7,7 +7,6 @@ use App\Http\Requests\Course\UpdateCourseRequest;
 use App\Models\Course;
 use App\Models\Academy;
 use App\Models\Student;
-use App\Models\User;
 
 class CourseController extends Controller
 {
@@ -16,7 +15,9 @@ class CourseController extends Controller
      */
     public function index(Academy $academy)
     {
-        // A través del model binding primero encuentro la academia (a través de una ruta anidada). Con el objeto "padre" o sea, academia, obtengo los cursos que contiene directamente. Así no hace falta estar haciendo consultas.
+
+        $this->authorize('viewAny',Course::class);
+
         $cursos = $academy->courses()->get();
 
         return response()->json([
@@ -31,6 +32,10 @@ class CourseController extends Controller
      */
     public function store(StoreCourseRequest $request, Academy $academy)
     {
+
+        $this->authorize('create', Course::class);
+
+
         $NuevoCurso = $request->validated();
 
         $course = $academy->courses()->create($NuevoCurso);
@@ -48,6 +53,8 @@ class CourseController extends Controller
     public function show(Academy $academy, Course $course)
     {
 
+        $this->authorize('view',$course);
+
         return response()->json([
         'message' => 'Datos del curso',
         'datos' => $course
@@ -61,7 +68,9 @@ class CourseController extends Controller
      */
     public function update(UpdateCourseRequest $request, Academy $academy, Course $course)
     {
-        
+    
+        $this->authorize('update', $course);
+
         $actualizacion = $request->validated();
 
         $course->update($actualizacion);
@@ -80,6 +89,8 @@ class CourseController extends Controller
     // En rutas anidadas con {academy} y {course}, la firma del método debe declarar ambos parámetros en el orden que aparecen en la ruta:
     public function destroy(Academy $academy, Course $course){
 
+        $this->authorize('delete',$course);
+
         $course->delete();
 
         return response()->json([
@@ -90,13 +101,14 @@ class CourseController extends Controller
 
     public function students(Academy $academy, Course $course){
 
+        $this->authorize('view', $course);
+
         $estudiantes = $course->students()->get();
 
-          return response()->json([
+        return response()->json([
         'message' => 'Estudiantes del curso',
         'datos' => $estudiantes
         ], 200);
-
     }
 
 
@@ -141,7 +153,7 @@ class CourseController extends Controller
 
         return response()->json([
             'message' => 'Estudiante desapuntado correctamente',
-            'datos' => $is_apuntado
+            'datos' => $estudiante
             ], 200);
         }
 
