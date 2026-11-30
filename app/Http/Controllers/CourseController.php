@@ -33,8 +33,7 @@ class CourseController extends Controller
     public function store(StoreCourseRequest $request, Academy $academy)
     {
 
-        $this->authorize('create', Course::class);
-
+        $this->authorize('create', [Course::class, $academy]);
 
         $NuevoCurso = $request->validated();
 

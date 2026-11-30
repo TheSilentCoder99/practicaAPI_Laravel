@@ -38,7 +38,7 @@ class AcademyController extends Controller
 
 
         // Creo la academia
-        $academiaCreada = Academy::create($request->validated());
+        $academiaCreada = $request->user()->academies()->create($request->validated());
 
         // El usuario siquiera llega aquí?
         if(!$academiaCreada){
@@ -89,7 +89,7 @@ class AcademyController extends Controller
 
         return response()->json([
             'message' => 'Se ha actualizado la academia',
-            'data' => $academy
+            'datos' => $academy
         ], 200);
 
     }
@@ -107,7 +107,7 @@ class AcademyController extends Controller
 
         return response()->json([
         'message' => 'Se ha eliminado la academia',
-        'data' => $academy
+        'datos' => $academy
     ], 200);
     
     }

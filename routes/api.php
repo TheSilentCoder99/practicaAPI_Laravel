@@ -10,9 +10,6 @@ use Illuminate\Support\Facades\Route;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-// Rutas públicas de academias (lectura)
-Route::apiResource('academy', AcademyController::class)->only(['index', 'show']);
-
 // Ruta pública de los cursos de una academia concreta (lectura)
 Route::get('/academies/{academy}/courses', [CourseController::class, 'index']);
 
