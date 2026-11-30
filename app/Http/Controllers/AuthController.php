@@ -46,7 +46,6 @@ public function login(LoginRequest $request)
     $passwordOk = false;
 
     // Si el usuario buscado existe, compruebo que su contraseña coincida con la BD
-
     if ($user) {
         $passwordOk = Hash::check($request->validated('password'), $user->password);
     }

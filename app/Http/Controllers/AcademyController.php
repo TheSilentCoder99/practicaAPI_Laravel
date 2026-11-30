@@ -29,7 +29,6 @@ class AcademyController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     * Creo una academia. NO confundas el route model binding aquí. Laravel no encuentra nada porque no hay nada que buscar, lo estas creando, no existe aúm.
      */
     public function store(StoreRequest $request)
     {

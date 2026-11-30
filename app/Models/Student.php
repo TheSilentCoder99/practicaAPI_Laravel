@@ -24,7 +24,7 @@ class Student extends Model
         ];
     }
 
-    // Un estudiante pertenece a muchos cursos, es decir, que puede estar matriculado en más de uno.
+    // Un estudiante puede estar matriculado en más de un curso
     public function courses(): BelongsToMany
     {
         return $this->belongsToMany(Course::class)

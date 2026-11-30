@@ -32,7 +32,7 @@ class User extends Authenticatable
         ];
     }
 
-    // Indica la relación de Users (administradores) con academias. Un User tiene ninguna o muchas academias
+    // Un usuario puede tener ninguna o muchas academias
      public function academies(): HasMany
     {
         return $this->hasMany(Academy::class);

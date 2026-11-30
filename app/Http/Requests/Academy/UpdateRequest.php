@@ -10,10 +10,6 @@ class UpdateRequest extends FormRequest
 {
     public function authorize(): bool
     {
-
-      // Cuando tu ruta tiene un parámetro de ruta —por ejemplo PUT/PATCH /api/academies/{academy}— Laravel enlaza automáticamente el modelo si usas Route Model Binding (o deja el ID/valor en la ruta). Desde dentro del FormRequest, puedes acceder a ese parámetro con $this->route('academy'). O sea, puedo acceder al parámetro buscado así:
-    // $academy = $this->route('academy');
-
         $academy = $this->route('academy');
 
         if (! $academy instanceof Academy || ! $this->user()) {

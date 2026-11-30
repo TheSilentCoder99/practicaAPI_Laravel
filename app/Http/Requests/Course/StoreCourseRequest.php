@@ -11,10 +11,10 @@ class StoreCourseRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
+     * Un usuario solo podrá crear cursos dentro de las academias que le pertenezcan
      */
     public function authorize(): bool
     {
-        // Un usuario solo podrá crear cursos dentro de las academias que le pertenezcan
 
         // Uso la academia que se busca a través del binding, contenida en la ruta
         $academy = $this->route('academy');

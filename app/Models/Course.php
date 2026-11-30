@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class Course extends Model
 {
         use HasFactory;
-    // asignación masiva permitida
+    // Asignación masiva permitida
     protected $fillable = [
         'name',
         'description',
@@ -25,13 +25,13 @@ class Course extends Model
         ];
     }
 
-    // Un determinado curso pertenece únicamente a una academia, no puede pertenecer a dos
+    // Un determinado curso pertenece únicamente a una academia
     public function academy(): BelongsTo
     {
         return $this->belongsTo(Academy::class);
     }
 
-    // Un curso puede pertenecer a muchos estudiantes, o sea que del otro lado, del lado de estudiantes, diremos que a un estudiante le pertenecen muchos cursos, es decir que puede estar matriculado en más de uno.
+    // Un curso puede pertenecer a muchos estudiantes
     public function students(): BelongsToMany
     {
         return $this->belongsToMany(Student::class)
