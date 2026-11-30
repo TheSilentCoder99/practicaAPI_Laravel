@@ -38,7 +38,6 @@ class AuthController extends Controller
      */
 public function login(LoginRequest $request)
 {
-    // Después de escribir todo esto descubrí que existe Auth:attemp, pero bueno, mejor deja tu propio código y ya está
 
     // Busco el usuario a través del email validado
     $user = User::where('email', $request->validated('email'))->first();
@@ -46,18 +45,16 @@ public function login(LoginRequest $request)
     // Doy por hecho que el cliente va a poner mal su contraseña
     $passwordOk = false;
 
-    // Si el usuario buscado existe, compruebo que su contraseña, al "deshashear" lo que tengo en la BD, coincida con ello
+    // Si el usuario buscado existe, compruebo que su contraseña coincida con la BD
 
     if ($user) {
-        // Hash check devuelve true o false
         $passwordOk = Hash::check($request->validated('password'), $user->password);
     }
 
-    // Si la contraseña coincide, le creo un token al usuario y le devuelvo un 200 deteniendo el programa
+    // Si la contraseña coincide, le creo un token al usuario
     if ($passwordOk) {
 
         $token = $user->createToken('auth_token')->plainTextToken;
-
         return response()->json([
             'message' => 'Inicio de sesión correcto.',
             'token' => $token,

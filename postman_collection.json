@@ -1,0 +1,649 @@
+{
+  "info": {
+    "_postman_id": "b6b5bfc7-34d2-48ab-bf31-b34889be6a35",
+    "name": "API Academias - pruebas automatizadas",
+    "description": "Colección de pruebas alineada con routes/api.php. Configura baseUrl con la URL de tu API y el prefijo /api (por defecto http://localhost/api). Ejecuta las peticiones en orden y asegúrate de tener al menos un alumno en BD (ajusta studentId si no es el 1).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost/api" },
+    { "key": "token", "value": "" },
+    { "key": "email", "value": "" },
+    { "key": "password", "value": "PostmanPass123!" },
+    { "key": "academyId", "value": "" },
+    { "key": "courseId", "value": "" },
+    { "key": "studentId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación",
+      "item": [
+        {
+          "name": "Usuario sin token devuelve 401",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/user",
+            "auth": { "type": "noauth" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Requiere autenticación (401)', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro inválido devuelve 422",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"invalido\",\"password\":\"123\"}"
+            },
+            "url": "{{baseUrl}}/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('La validación rechaza los datos (422)', function () { pm.response.to.have.status(422); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar usuario",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('email', 'postman-' + pm.variables.replaceIn('{{$guid}}') + '@example.test');",
+                  "pm.collectionVariables.set('password', 'PostmanPass123!');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crea el usuario (201)', function () { pm.response.to.have.status(201); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Devuelve token y usuario', function () { pm.expect(data.token).to.be.a('string').and.not.empty; pm.expect(data.user.email).to.eql(pm.collectionVariables.get('email')); });",
+                  "if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "if (data.user && data.user.id) pm.collectionVariables.set('userId', String(data.user.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Usuario Postman\",\"email\":\"{{email}}\",\"password\":\"{{password}}\"}"
+            },
+            "url": "{{baseUrl}}/register"
+          }
+        },
+        {
+          "name": "Login con credenciales inválidas devuelve 401",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{email}}\",\"password\":\"CredencialIncorrecta123!\"}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rechaza las credenciales (401)', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login correcto",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Inicia sesión (200)', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Devuelve un token Bearer', function () { pm.expect(data.token).to.be.a('string').and.not.empty; pm.expect(data.token_type).to.eql('Bearer'); });",
+                  "if (data.token) pm.collectionVariables.set('token', data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar usuario autenticado",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/user",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Devuelve el usuario autenticado (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('El email coincide con el usuario registrado', function () { pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get('email')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cerrar sesión",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/logout",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cierra la sesión (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.unset('token');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login para las pruebas de recursos protegidos",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Vuelve a iniciar sesión (200)', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "if (data.token) pm.collectionVariables.set('token', data.token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Academias",
+      "item": [
+        {
+          "name": "Listar academias",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/academy",
+            "auth": { "type": "noauth" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Lista academias (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve una colección de academias', function () { pm.expect(pm.response.json().datos).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear academia",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Academia Postman\",\"description\":\"Academia creada durante las pruebas automatizadas.\",\"address\":\"Calle de Prueba 10\",\"phone\":\"600123456\",\"email\":\"postman-{{email}}\"}"
+            },
+            "url": "{{baseUrl}}/academy",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crea la academia (201)', function () { pm.response.to.have.status(201); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Devuelve la academia creada', function () { pm.expect(data.datos.id).to.exist; pm.expect(data.datos.name).to.eql('Academia Postman'); });",
+                  "if (data.datos && data.datos.id) pm.collectionVariables.set('academyId', String(data.datos.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar academia",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/academy/{{academyId}}",
+            "auth": { "type": "noauth" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Consulta academia (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve la academia solicitada', function () { pm.expect(String(pm.response.json().datos.id)).to.eql(pm.collectionVariables.get('academyId')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar academia (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Academia Postman PUT\",\"description\":\"Actualización PUT de prueba.\",\"address\":\"Calle de Prueba 11\",\"phone\":\"600123456\",\"email\":\"postman-put-{{email}}\"}"
+            },
+            "url": "{{baseUrl}}/academy/{{academyId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Actualiza academia con PUT (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Se guardaron los cambios', function () { pm.expect(pm.response.json().datos.name).to.eql('Academia Postman PUT'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar academia (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Academia Postman PATCH\",\"description\":\"Actualización PATCH de prueba.\",\"address\":\"Calle de Prueba 12\",\"phone\":\"600123456\",\"email\":\"postman-patch-{{email}}\"}"
+            },
+            "url": "{{baseUrl}}/academy/{{academyId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Actualiza academia con PATCH (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Se guardaron los cambios', function () { pm.expect(pm.response.json().datos.name).to.eql('Academia Postman PATCH'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Cursos y alumnado",
+      "item": [
+        {
+          "name": "Listar cursos de una academia",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/academies/{{academyId}}/courses",
+            "auth": { "type": "noauth" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Lista cursos de la academia (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve una colección de cursos', function () { pm.expect(pm.response.json().datos).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear curso",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Curso Postman\",\"description\":\"Curso creado durante las pruebas.\",\"start_date\":\"2027-01-10\",\"end_date\":\"2027-06-10\",\"capacity\":20}"
+            },
+            "url": "{{baseUrl}}/academies/{{academyId}}/courses",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crea el curso (201)', function () { pm.response.to.have.status(201); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Devuelve el curso creado', function () { pm.expect(data.datos.id).to.exist; pm.expect(data.datos.name).to.eql('Curso Postman'); });",
+                  "if (data.datos && data.datos.id) pm.collectionVariables.set('courseId', String(data.datos.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar curso",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/academies/{{academyId}}/courses/{{courseId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Consulta curso (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve el curso solicitado', function () { pm.expect(String(pm.response.json().datos.id)).to.eql(pm.collectionVariables.get('courseId')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar curso (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Curso Postman PUT\",\"description\":\"Actualización PUT de prueba.\",\"start_date\":\"2027-01-10\",\"end_date\":\"2027-06-10\",\"capacity\":25}"
+            },
+            "url": "{{baseUrl}}/academies/{{academyId}}/courses/{{courseId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Actualiza curso con PUT (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Se guardaron los cambios', function () { pm.expect(pm.response.json().datos.name).to.eql('Curso Postman PUT'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar curso (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Curso Postman PATCH\",\"description\":\"Actualización PATCH de prueba.\",\"start_date\":\"2027-01-10\",\"end_date\":\"2027-06-10\",\"capacity\":30}"
+            },
+            "url": "{{baseUrl}}/academies/{{academyId}}/courses/{{courseId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Actualiza curso con PATCH (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Se guardaron los cambios', function () { pm.expect(pm.response.json().datos.name).to.eql('Curso Postman PATCH'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver estudiantes del curso",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/academies/{{academyId}}/courses/{{courseId}}/students",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Lista los estudiantes del curso (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve una colección de estudiantes', function () { pm.expect(pm.response.json().datos).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Matricular estudiante",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/academies/{{academyId}}/courses/{{courseId}}/students/{{studentId}}/enroll",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Matricula al estudiante (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve el estudiante matriculado', function () { pm.expect(String(pm.response.json().datos.id)).to.eql(pm.collectionVariables.get('studentId')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Matricular de nuevo al mismo estudiante devuelve 400",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/academies/{{academyId}}/courses/{{courseId}}/students/{{studentId}}/enroll",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Evita una matrícula duplicada (400)', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desmatricular estudiante",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/academies/{{academyId}}/courses/{{courseId}}/students/{{studentId}}/unenroll",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Desmatricula al estudiante (200)', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desmatricular de nuevo devuelve 400",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/academies/{{academyId}}/courses/{{courseId}}/students/{{studentId}}/unenroll",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Informa que el estudiante ya no está matriculado (400)', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar curso",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/academies/{{academyId}}/courses/{{courseId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Elimina el curso (200)', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Limpieza",
+      "item": [
+        {
+          "name": "Eliminar academia",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/academy/{{academyId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Elimina la academia (200)', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

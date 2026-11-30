@@ -114,6 +114,9 @@ class CourseController extends Controller
 
     public function enroll(Academy $academy, Course $course, string $id){
 
+        $this->authorize('enroll', $course);
+
+
         // Compruebo que el estudiante exista realmente
         $estudiante = Student::findOrFail($id);
 
@@ -141,6 +144,9 @@ class CourseController extends Controller
     }
 
      public function unenroll(Academy $academy, Course $course, string $id){
+
+        $this->authorize('unenroll', $course);
+
 
         // Compruebo que el estudiante exista realmente
         $estudiante = Student::findOrFail($id);

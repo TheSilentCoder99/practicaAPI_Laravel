@@ -20,6 +20,6 @@ class UserSeeder extends Seeder
             'email' => 'alan@test.com',
         ]);
 
-        User::factory(2)->create();
+        User::factory(4)->create();
     }
 }

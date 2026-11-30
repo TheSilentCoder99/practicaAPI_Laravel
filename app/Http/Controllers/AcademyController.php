@@ -15,6 +15,9 @@ class AcademyController extends Controller
      */
     public function index()
     {
+
+        $this->authorize('viewAny', Academy::class);
+
         $academias = Academy::all();
 
         return response()->json([
@@ -30,6 +33,10 @@ class AcademyController extends Controller
      */
     public function store(StoreRequest $request)
     {
+
+        $this->authorize('create', Academy::class);
+
+
         // Creo la academia
         $academiaCreada = Academy::create($request->validated());
 
@@ -53,8 +60,10 @@ class AcademyController extends Controller
      */
     public function show(Academy $academy)
     {
-        $existe = $academy;
 
+        $this->authorize('view', $academy);
+
+        $existe = $academy;
         if (!$existe) {
             return response()->json([
                 'message' => 'La academia que buscas no existe.',
@@ -73,6 +82,9 @@ class AcademyController extends Controller
      */
     public function update(UpdateRequest $request, Academy $academy)
     {
+
+        $this->authorize('update', $academy);
+
         $academy->update($request->validated());
 
         return response()->json([
@@ -88,11 +100,15 @@ class AcademyController extends Controller
      */
     public function destroy(Academy $academy)
     {
+
+        $this->authorize('delete', $academy);
+
         $academy->delete();
 
         return response()->json([
         'message' => 'Se ha eliminado la academia',
         'data' => $academy
     ], 200);
+    
     }
 }

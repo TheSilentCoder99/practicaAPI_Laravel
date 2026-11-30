@@ -29,7 +29,7 @@ class CoursePolicy
      */
     public function create(User $user, Academy $academy): bool
     {
-        return $academy->user_id === $user->id;
+        return ($user->id !== null) && ($academy->user_id === $user->id);
     }
 
     /**
@@ -37,7 +37,7 @@ class CoursePolicy
      */
     public function update(User $user, Course $course): bool
     {
-        return $course->academy->user_id === $user->id;
+        return ($user->id !== null) && ($course->academy->user_id === $user->id);
     }
 
     /**
@@ -45,6 +45,16 @@ class CoursePolicy
      */
     public function delete(User $user, Course $course): bool
     {
-        return $course->academy->user_id === $user->id;
+        return ($user->id !== null) && ($course->academy->user_id === $user->id);
+    }
+
+    public function enroll(User $user, Course $course): bool
+    {
+        return ($user->id !== null) && ($course->academy->user_id === $user->id);
+    }
+
+    public function unenroll(User $user, Course $course): bool
+    {
+        return ($user->id !== null) && ($course->academy->user_id === $user->id);
     }
 }
